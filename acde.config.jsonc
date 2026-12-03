@@ -26,7 +26,7 @@
         "properties": {
           "path": { "type": "string", "description": "文档路径，以 / 开头，例如 /项目计划" },
           "markdown": { "type": "string", "description": "正文 Markdown 内容，可以为空" },
-          "notebook": { "type": "string", "description": "已有笔记本名称；省略时使用第一个可用笔记本" }
+          "notebook": { "type": "string", "description": "笔记本名称；不存在时自动创建，省略时使用第一个可用笔记本" }
         },
         "required": ["path"]
       },

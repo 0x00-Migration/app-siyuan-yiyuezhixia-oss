@@ -347,8 +347,15 @@ async function defaultNotebook(name?: string): Promise<string> {
   }
   if (name) {
     const matched = notebooks.find((item: any) => item.name === name)
-    if (!matched) throw new Error(`找不到笔记本：${name}`)
-    return matched.id
+    if (matched) return matched.id
+    // The assistant names a notebook in natural language ("在会议笔记本里写
+    // 一篇"), so a missing name creates it instead of failing the whole call.
+    const created = await kernelApi('/api/notebook/createNotebook', { name })
+    const id = created?.notebook?.id
+    if (!id) throw new Error(`创建笔记本失败：${name}`)
+    await kernelApi('/api/sqlite/flushTransaction').catch(() => undefined)
+    log(`笔记本 ${name} 不存在，已创建 ${id}`)
+    return id
   }
   return notebooks[0].id
 }

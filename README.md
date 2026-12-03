@@ -140,7 +140,7 @@
 
 | action | 参数 | 返回 | 覆盖核心功能 |
 |---|---|---|---|
-| `create_page` | `path`（如 `/项目计划`）、`markdown`、可选 `notebook`（笔记本名称） | `id`、`path`、`notebook` | 1 新建文档 |
+| `create_page` | `path`（如 `/项目计划`）、`markdown`、可选 `notebook`（笔记本名称，不存在时自动创建） | `id`、`path`、`notebook` | 1 新建文档 |
 | `append_block` | `path`、`markdown` | `id`、`blockId` | 2 块编辑 |
 | `search_notes` | `query`、`limit` | `count`、`blocks[]` | 4 全文搜索 |
 | `list_backlinks` | `path` | `count`、`backlinks[]`、`mentions[]` | 3 块引用/反链 |
@@ -179,6 +179,9 @@ acdev test e2e/actions.e2e.ts e2e/siyuan.e2e.ts e2e/features.e2e.ts --workers 1
 - 备份和导出使用系统 `tar`；Dopame OS 自带 `tar`，其他精简系统需自行确认。
 - 整库导出按文档路径生成文件名；同名文档会追加块 id 以避免覆盖。
 - 体检报告最多展示前 100 条，避免大工作空间页面过长。
+- 内核还会在用户配置目录 `~/.config/siyuan/` 写少量运行时状态（最近工作空间
+  `workspace.json`、`port.json`、`cookie.key`、`kernel.log`）。这是上游内核的固定
+  行为；笔记、备份和导出的数据仍在应用数据目录。
 - 未实现云端同步、账号体系、多人协同；这些是上游付费/桌面能力，本题不要求。
 
 ## AI 工具说明
