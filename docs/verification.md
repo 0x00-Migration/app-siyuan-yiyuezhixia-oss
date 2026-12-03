@@ -86,7 +86,33 @@ COLD_START_MS=4728
 - 内核就绪 737 ms
 - 应用日志里的总计 4,188 ms（外部计时 4,728 ms）
 
-## 六、构建
+## 六、按名字定位控件（总管能操作）
+
+用与总管相同的 `getByRole(role, { name })` 方式，不依赖 CSS 选择器：
+
+```
+YES  button "打开思源工具菜单"
+YES  textbox "文档标题"
+YES  textbox "笔记正文，可直接输入 Markdown"
+YES  textbox "全文搜索输入框"
+```
+
+页面上可见的关键控件（节选）：
+
+| 控件 | role | 名字 |
+|---|---|---|
+| 全局搜索 | button | `全局搜索 Ctrl+P` |
+| 新建文档 | button | `新建文档` |
+| 文档树“更多” | button | `更多` |
+| 正文 | textbox | `笔记正文，可直接输入 Markdown` |
+| 文档标题 | textbox | `文档标题` |
+| 搜索输入框 | textarea | `全文搜索输入框` |
+| 工具菜单 | button | `打开思源工具菜单` |
+
+`笔记正文`、`文档标题`、`全文搜索输入框`、`打开思源工具菜单` 是本适配层补的；
+其余是上游自带的 `aria-label`，适配层补了 `role="button"`。
+
+## 七、构建
 
 ```
 $ acdev check --platform linux
@@ -100,7 +126,7 @@ acdev: built app siyuan into .acde
 
 125 MB 警告是预期的：`backend.files: ["runtime"]` 把内核和网页端一起带进后端包。
 
-## 七、已知问题
+## 八、已知问题
 
 - 首次启动要解压约 171 MB 内核和约 108 MB 网页资源，冷启动通常 5–20 秒（本机 4.7 秒）。
 - 内核会在 `~/.config/siyuan/` 写少量运行时状态（最近工作空间、端口、cookie 密钥、日志）；
