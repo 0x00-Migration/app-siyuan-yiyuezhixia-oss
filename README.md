@@ -167,7 +167,7 @@ acdev test e2e/actions.e2e.ts e2e/siyuan.e2e.ts e2e/features.e2e.ts --workers 1
 - `acdev build`：产出 `.acde/` 安装包（含 `runtime/kernel.gz`、`runtime/site.tar.gz`）。
 - `acdev test`：在隔离数据目录启动应用，分别验证四条核心功能、4 个 actions 和 4 个新功能。
 
-本仓库当前 `main` 的自检结果写在 `交付审查/SiYuan/`（与源码仓库分开存放，便于审查）。
+本仓库当前 `main` 的自检结果见 [`docs/verification.md`](./docs/verification.md)。
 这是选手侧自检，不等于主办方验收；官方会在干净 Dopame OS 上重新安装、操作和复核。
 
 ## 已知问题与限制
