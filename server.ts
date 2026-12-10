@@ -29,8 +29,18 @@ import { join, dirname, resolve } from 'node:path'
 import { createGunzip } from 'node:zlib'
 import { pipeline } from 'node:stream/promises'
 import { Readable } from 'node:stream'
+import { fileURLToPath } from 'node:url'
 
-const APP_ROOT = dirname(new URL(import.meta.url).pathname)
+// The build bundles this file into a single backend script with runtime/ next
+// to it, not at the source tree: start from the bundle, walk up to the
+// directory that holds runtime/, then read data the same way.
+function findRoot(start: string): string {
+  for (let dir = start; ; dir = dirname(dir)) {
+    if (existsSync(join(dir, 'runtime', 'site.tar.gz'))) return dir
+    if (dirname(dir) === dir) return start
+  }
+}
+const APP_ROOT = findRoot(dirname(fileURLToPath(import.meta.url)))
 const RUNTIME = join(APP_ROOT, 'runtime')
 // Resolve once so a relative ACDE_APP_DATA keeps working after the kernel is
 // spawned with cwd set to the site directory.

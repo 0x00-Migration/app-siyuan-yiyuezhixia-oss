@@ -12,7 +12,7 @@ const waitForApp = async (acde: any) => {
       app: 'siyuan',
       code: "Boolean(window.siyuan && window.siyuan.isReady && document.querySelector('.sy__file'))",
     },
-    600_000,
+    60_000,
   )
 }
 
@@ -21,7 +21,7 @@ const outputOf = (answer: any) => {
   return answer.output
 }
 
-test('create, append, search, backlinks and reload', { timeout: 600_000 }, async ({ app, acde }) => {
+test('create, append, search, backlinks and reload', { timeout: 240_000 }, async ({ app, acde }) => {
   if (!app) throw new Error('app window is missing')
   await waitForApp(acde)
 

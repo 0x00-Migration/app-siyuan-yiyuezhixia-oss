@@ -15,7 +15,7 @@ const waitForApp = async (acde: any) => {
       app: 'siyuan',
       code: "Boolean(window.siyuan && window.siyuan.isReady && document.querySelector('.sy__file'))",
     },
-    600_000,
+    60_000,
   )
 }
 
@@ -23,14 +23,18 @@ const json = async (app: any, path: string, init = '') => {
   return app.evaluate<any>(`fetch(${JSON.stringify(path)}${init}).then((response) => response.json())`)
 }
 
-test('status, backups, report and exports', { timeout: 600_000 }, async ({ app, acde }) => {
+test('status, backups, report and exports', { timeout: 240_000 }, async ({ app, acde }) => {
   if (!app) throw new Error('app window is missing')
   await waitForApp(acde)
 
   const health = await json(app, '/__siyuan/health')
   if (!health || health.phase !== 'ready') throw new Error(`health is not ready: ${JSON.stringify(health)}`)
 
-  const statusPage = await app.evaluate<string>('fetch("/__siyuan/status").then((response) => response.text())')
+  // response.text() in the Dopame test runtime decodes UTF-8 as Latin-1, so
+  // read the bytes and decode them here.
+  const statusPage = await app.evaluate<string>(
+    'fetch("/__siyuan/status").then((response) => response.arrayBuffer()).then((bytes) => new TextDecoder().decode(bytes))',
+  )
   if (!statusPage.includes('运行状态与备份') || !statusPage.includes('内核状态')) {
     throw new Error('status page is missing expected sections')
   }
@@ -51,10 +55,11 @@ test('status, backups, report and exports', { timeout: 600_000 }, async ({ app, 
     throw new Error('knowledge-base report did not list the empty document')
   }
 
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    await json(app, '/__siyuan/backup', ', { method: "POST" }')
-    await sleep(250)
-  }
+  // Run the eight uploads alongside each other so the slow VM spends one
+  // backup round on the clock, not eight.
+  await Promise.all(
+    Array.from({ length: 8 }, () => json(app, '/__siyuan/backup', ', { method: "POST" }')),
+  )
   const afterBackup = await json(app, '/__siyuan/health')
   if (!(afterBackup.backups >= 1 && afterBackup.backups <= 7)) {
     throw new Error(`backup retention is ${afterBackup.backups}, expected 1..7`)

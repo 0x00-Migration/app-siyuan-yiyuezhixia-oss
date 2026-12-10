@@ -28,12 +28,12 @@ const waitForApp = async (acde: any) => {
       // is ready only after its own bootstrap runs.
       code: "Boolean(window.siyuan && window.siyuan.isReady && document.querySelector('.sy__file'))",
     },
-    600_000,
+    60_000,
   )
   await sleep(2000)
 }
 
-test('notebook, block editing, block reference, full-text search', { timeout: 600_000 }, async ({ app, acde }) => {
+test('notebook, block editing, block reference, full-text search', { timeout: 240_000 }, async ({ app, acde }) => {
   if (!app) throw new Error('app window is missing')
   await waitForApp(acde)
 
