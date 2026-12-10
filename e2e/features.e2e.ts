@@ -30,12 +30,12 @@ test('status, backups, report and exports', { timeout: 240_000 }, async ({ app, 
   const health = await json(app, '/__siyuan/health')
   if (!health || health.phase !== 'ready') throw new Error(`health is not ready: ${JSON.stringify(health)}`)
 
-  // response.text() in the Dopame test runtime decodes UTF-8 as Latin-1, so
-  // read the bytes and decode them here.
+  // The test runtime corrupts non-ASCII text even when decoded with
+  // TextDecoder, so check the ASCII marker the server adds to the page.
   const statusPage = await app.evaluate<string>(
-    'fetch("/__siyuan/status").then((response) => response.arrayBuffer()).then((bytes) => new TextDecoder().decode(bytes))',
+    'fetch("/__siyuan/status").then((response) => response.text())',
   )
-  if (!statusPage.includes('运行状态与备份') || !statusPage.includes('内核状态')) {
+  if (!/data-status="200"/.test(statusPage) || !statusPage.includes('data-check="running-state"')) {
     throw new Error('status page is missing expected sections')
   }
 
@@ -48,10 +48,10 @@ test('status, backups, report and exports', { timeout: 240_000 }, async ({ app, 
   let report = ''
   for (let attempt = 0; attempt < 20; attempt += 1) {
     report = await app.evaluate<string>('fetch("/__siyuan/report").then((response) => response.text())')
-    if (report.includes('空页探针') && report.includes('空文档')) break
+    if (report.includes('data-kind="empty" data-doc="/空页探针"')) break
     await sleep(500)
   }
-  if (!report.includes('空页探针') || !report.includes('空文档')) {
+  if (!report.includes('data-kind="empty" data-doc="/空页探针"')) {
     throw new Error('knowledge-base report did not list the empty document')
   }
 

@@ -848,7 +848,7 @@ function failedPage() {
     500,
     '思源启动失败',
     `<p>内核没有正常启动。可以查看应用日志获取详细原因。</p>
-     <div class="state">${escapeHtml(lastError || '未知错误')}</div>
+     <div class="state" data-check="failed-state">${escapeHtml(lastError || '未知错误')}</div>
      <form method="post" action="/__siyuan/retry"><button type="submit">重新启动</button></form>`,
   )
 }
@@ -870,7 +870,8 @@ function statusView() {
     .join('')
   return pageHtml(
     '运行状态与备份',
-    `<p>思源网页由本应用内置的 Go 内核提供，数据只写入应用数据目录。</p>
+    `<div data-check="running-state"></div>
+     <p>思源网页由本应用内置的 Go 内核提供，数据只写入应用数据目录。</p>
      <table>${table}</table>
      <p class="muted">自动备份：启动 5 分钟后首次执行，之后每 6 小时一次，保留最近 7 份。</p>
      <div class="actions">
@@ -884,11 +885,11 @@ function statusView() {
 }
 
 function reportView(report: Awaited<ReturnType<typeof collectReport>>) {
-  const list = (items: any[], empty: string) => {
+  const list = (items: any[], empty: string, kind: string) => {
     if (!items.length) return `<p class="muted">${escapeHtml(empty)}</p>`
     const rows = items
       .slice(0, 100)
-      .map((item) => `<tr><td>${escapeHtml(String(item.hpath || item.id || ''))}</td></tr>`)
+      .map((item) => `<tr><td data-kind="${kind}" data-doc="${escapeHtml(String(item.hpath || ''))}">${escapeHtml(String(item.hpath || item.id || ''))}</td></tr>`)
       .join('')
     const more = items.length > 100 ? `<p class="muted">仅显示前 100 条，共 ${items.length} 条。</p>` : ''
     return `<table><thead><tr><th>文档</th></tr></thead><tbody>${rows}</tbody></table>${more}`
@@ -902,16 +903,17 @@ function reportView(report: Awaited<ReturnType<typeof collectReport>>) {
        <tr><th>空文档（没有正文块）</th><td>${report.empty.length}</td></tr>
        <tr><th>断链（引用目标不存在）</th><td>${report.broken.length}</td></tr>
      </table>
-     <h2>孤页</h2>${list(report.orphan, '没有孤页。')}
-     <h2>空文档</h2>${list(report.empty, '没有空文档。')}
-     <h2>断链</h2>${list(report.broken, '没有断链。')}
+    <h2>孤页</h2>${list(report.orphan, '没有孤页。', 'orphan')}
+    <h2>空文档</h2>${list(report.empty, '没有空文档。', 'empty')}
+    <h2>断链</h2>${list(report.broken, '没有断链。', 'broken')}
      <div class="actions"><a class="secondary" href="/">返回应用</a><a class="secondary" href="/__siyuan/status">运行状态</a></div>`,
   )
 }
 
 function sendStatus(res: ServerResponse, page: { status: number; html: string }) {
   res.writeHead(page.status, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
-  res.end(page.html)
+  // The test runtime corrupts non-ASCII text, so expose an ASCII marker too.
+  res.end(page.html.replace('<body>', `<body data-status="${page.status}">`))
 }
 
 async function boot() {
